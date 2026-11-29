@@ -8,6 +8,7 @@ export default {
   theme: {
   	extend: {
   		colors: {
+  			orange: { 400:'#f4ff5c', 500:'#eaff00', 600:'#eaff00', 700:'#d2e600' },
   			background: 'hsl(var(--background))',
   			card: {
   				DEFAULT: 'hsl(var(--card))',

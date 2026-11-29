@@ -1,9 +1,17 @@
 import React, { useState } from 'react';
-import { Car, Fuel, Settings, Users, GaugeCircle, Calendar, ExternalLink } from 'lucide-react';
+import { Car, Fuel, Settings, Users, GaugeCircle, Calendar, ExternalLink, Plus, Check, Heart } from 'lucide-react';
+import { useCompare } from '../lib/CompareContext';
+import { useShortlist } from '../lib/ShortlistContext';
+import { DEFAULTS, defaultEmi, formatInr } from '../lib/emi';
 import { Link } from 'react-router-dom';
 
 const CarCard = ({ car }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
+  const { has, full, toggle } = useCompare();
+  const selected = has(car.id);
+  const blocked = full && !selected;
+  const { has: isSaved, toggle: toggleSaved } = useShortlist();
+  const saved = isSaved(car.id);
 
   const formattedPrice = new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -13,16 +21,16 @@ const CarCard = ({ car }) => {
 
   return (
     <div
-      className="block relative rounded-3xl overflow-hidden transition-all duration-500 hover:-translate-y-2 group"
+      className="block relative rounded-sm overflow-hidden transition-all duration-500 hover:-translate-y-2 group"
     >
       <Link
         to={`/cardetail/${car.id}`}
-        className="absolute inset-0 z-10 rounded-3xl"
+        className="absolute inset-0 z-10 rounded-sm"
         aria-label={`${car.brand} ${car.model}`}
       />
       {/* Darker Background with Enhanced Hover Effect */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-gray-950/98 to-black/98 backdrop-blur-xl border border-gray-800/30 rounded-3xl transform transition-all duration-500 
-        group-hover:scale-[1.02] group-hover:shadow-2xl group-hover:border-blue-900/50" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-gray-950/98 to-black/98 backdrop-blur-xl border border-gray-800/30 rounded-sm transform transition-all duration-500 
+        group-hover:scale-[1.02] group-hover:shadow-2xl group-hover:border-orange-500/50" />
 
       {/* Content sits above the card link. Clicks pass through except on the price. */}
       <div className="relative z-20 pointer-events-none">
@@ -55,6 +63,32 @@ const CarCard = ({ car }) => {
           {/* Darker Overlay Gradient */}
           <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-70" />
 
+          {/* Compare toggle */}
+          <button
+            type="button"
+            onClick={() => toggle(car)}
+            disabled={blocked}
+            aria-pressed={selected}
+            title={blocked ? 'You can compare up to 3 cars' : undefined}
+            className={`pointer-events-auto absolute top-4 left-4 z-20 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
+              selected ? 'bg-orange-500 text-black' : 'border border-white/30 bg-black/80 text-white hover:border-orange-500 hover:text-orange-500'
+            } ${blocked ? 'cursor-not-allowed opacity-40' : ''}`}
+          >
+            {selected ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+            {selected ? 'Added' : 'Compare'}
+          </button>
+
+          {/* Shortlist heart */}
+          <button
+            type="button"
+            onClick={() => toggleSaved(car.id)}
+            aria-pressed={saved}
+            aria-label={saved ? `Remove ${car.model} from shortlist` : `Save ${car.model} to shortlist`}
+            className="pointer-events-auto absolute bottom-4 right-4 z-20 rounded-full border border-white/30 bg-black/80 p-2.5 text-white transition-colors hover:border-orange-500 hover:text-orange-500"
+          >
+            <Heart className={`h-5 w-5 ${saved ? 'text-orange-500' : ''}`} fill={saved ? 'currentColor' : 'none'} />
+          </button>
+
           {/* Badge */}
           <div className="absolute top-4 right-4">
             <span className="bg-black/80 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm font-medium border border-gray-800/30">
@@ -68,7 +102,7 @@ const CarCard = ({ car }) => {
           {/* Header */}
           <div className="space-y-2">
             <div className="text-gray-400 text-sm">{car.brand}</div>
-            <h3 className="text-2xl font-bold text-white transition-colors duration-300 group-hover:text-blue-400">
+            <h3 className="text-2xl font-bold text-white transition-colors duration-300 group-hover:text-orange-500">
               {car.model}
             </h3>
             {car.priceSource ? (
@@ -84,6 +118,14 @@ const CarCard = ({ car }) => {
               </a>
             ) : (
               <div className="text-red-500 font-bold text-xl">{formattedPrice}</div>
+            )}
+            {defaultEmi(car.price) !== null && (
+              <div
+                className="text-sm text-zinc-400"
+                title={`Estimate: ${DEFAULTS.downPct}% down, ${DEFAULTS.tenureMonths} months at ${DEFAULTS.annualRate}%`}
+              >
+                Est. EMI from {formatInr(defaultEmi(car.price))}/month
+              </div>
             )}
           </div>
 
@@ -104,7 +146,7 @@ const CarCard = ({ car }) => {
               <Calendar className="w-4 h-4" />
               <span className="text-sm">{car.manufactureYear || 'N/A'}</span>
             </div>
-            <div className="flex items-center gap-2 text-blue-400 font-medium group-hover:text-blue-300 transition-colors">
+            <div className="flex items-center gap-2 text-orange-500 font-medium group-hover:text-orange-500 transition-colors">
               <span>View Details</span>
               <span className="transition-transform group-hover:translate-x-1">→</span>
             </div>
@@ -118,7 +160,7 @@ const CarCard = ({ car }) => {
 // Feature Item Subcomponent
 const FeatureItem = ({ icon, label }) => (
   <div className="flex items-center gap-3 text-gray-400 hover:text-gray-300 transition-colors p-2 rounded-xl hover:bg-black/50">
-    <div className="text-blue-400">
+    <div className="text-orange-500">
       {icon}
     </div>
     <span className="text-sm font-medium">{label}</span>

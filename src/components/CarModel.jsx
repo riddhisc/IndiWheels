@@ -93,7 +93,7 @@ const CarModel = () => {
               <button 
                 onClick={() => setActiveSection('engine')}
                 className={`absolute top-1/4 left-1/4 p-3 rounded-full transition-all ${
-                  activeSection === 'engine' ? 'bg-blue-500' : 'bg-gray-700'
+                  activeSection === 'engine' ? 'bg-orange-600' : 'bg-gray-700'
                 }`}
               >
                 <Engine className="w-4 h-4" />
@@ -102,7 +102,7 @@ const CarModel = () => {
               <button 
                 onClick={() => setActiveSection('performance')}
                 className={`absolute top-1/2 right-1/4 p-3 rounded-full transition-all ${
-                  activeSection === 'performance' ? 'bg-blue-500' : 'bg-gray-700'
+                  activeSection === 'performance' ? 'bg-orange-600' : 'bg-gray-700'
                 }`}
               >
                 <Gauge className="w-4 h-4" />
@@ -111,7 +111,7 @@ const CarModel = () => {
               <button 
                 onClick={() => setActiveSection('dimensions')}
                 className={`absolute bottom-1/4 left-1/2 p-3 rounded-full transition-all ${
-                  activeSection === 'dimensions' ? 'bg-blue-500' : 'bg-gray-700'
+                  activeSection === 'dimensions' ? 'bg-orange-600' : 'bg-gray-700'
                 }`}
               >
                 <Maximize className="w-4 h-4" />

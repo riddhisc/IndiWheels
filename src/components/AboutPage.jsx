@@ -1,3 +1,4 @@
+import { CLUB_NAME } from "../siteConfig";
 import React from 'react';
 
 const sources = [
@@ -15,12 +16,12 @@ const sources = [
 
 const AboutPage = () => {
   return (
-    <div className="min-h-screen bg-[#1A1B25] text-white">
+    <div className="min-h-screen bg-[#0b0b0e] text-white">
       <div className="max-w-7xl mx-auto px-4 pt-24 pb-16">
-        <h1 className="text-4xl font-bold mb-6">About IndiWheels</h1>
+        <h1 className="text-4xl font-bold mb-6">About {CLUB_NAME}</h1>
         <div className="max-w-3xl space-y-6 text-lg leading-relaxed text-gray-300">
           <p>
-            IndiWheels is a showcase of cars sold in India. Each model is listed with its ex-showroom starting price, specifications, and a photograph.
+            {CLUB_NAME} is a showcase of cars sold in India. Each model is listed with its ex-showroom starting price, specifications, and a photograph.
           </p>
           <p>
             The prices are ex-showroom starting prices, read from each manufacturer’s own India website. They are not on-road prices. An on-road price adds tax, RTO, and insurance, and those amounts are not shown here.

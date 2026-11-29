@@ -3,14 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --primary-bg: #1A1B25;
-  --card-bg: #1E1F2E;
-  --accent-color: #7C3AED;
+  --primary-bg: #07070a;
+  --card-bg: #121216;
+  --accent-color: #eaff00;
 }
 
 body {
   margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+  font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -35,7 +35,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6025ea;
+  background: #d2e600;
 }
 
 /* Smooth transitions */
@@ -54,3 +54,19 @@ body {
 .hover-card:hover {
   transform: translateY(-4px);
 }
+/* Club hero effects */
+@keyframes club-streak { from { transform: translateX(0) skewX(-20deg); } to { transform: translateX(-300px) skewX(-20deg); } }
+@keyframes club-marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes club-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(234,255,0,.7); } 70% { box-shadow: 0 0 0 10px rgba(234,255,0,0); } }
+.club-streaks { width: calc(100% + 300px); background: repeating-linear-gradient(90deg, transparent 0 148px, rgba(255,255,255,.05) 148px 150px, transparent 150px 300px); animation: club-streak 2.4s linear infinite; }
+.club-marquee { animation: club-marq 28s linear infinite; font-family: 'Oswald', sans-serif; }
+.club-pulse { animation: club-pulse 2s infinite; }
+@media (prefers-reduced-motion: reduce) { .club-streaks, .club-marquee, .club-pulse { animation: none; } }
+
+/* Yellow accent: keep text readable on solid yellow fills */
+.bg-orange-600:not([class*="bg-orange-600/"]), .bg-orange-700, .bg-orange-500,
+.hover\:bg-orange-600:hover, .hover\:bg-orange-700:hover, [class*="bg-orange-600/80"] { color: #111 !important; }
+h1, h2, h3 { letter-spacing: -0.02em; }
+@keyframes club-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.club-bob { animation: club-bob 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .club-bob { animation: none; } }

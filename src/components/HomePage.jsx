@@ -3,6 +3,9 @@ import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import { OrbitControls, useGLTF, Html, Preload, useProgress } from "@react-three/drei";
 import { useNavigate } from "react-router-dom";
+import ClubHero from "./ClubHero";
+import HowItWorks from "./HowItWorks";
+import { useCars } from "../lib/useCars";
 import { 
   ChevronDown, 
   ArrowRight,
@@ -11,10 +14,6 @@ import {
   Award,
   Factory,
   Wrench,
-  Play,
-  Pause,
-  Volume2,
-  VolumeX,
   Globe,
   Zap
 } from "lucide-react";
@@ -185,89 +184,6 @@ function FeatureLabel({ children, className = "", icon: Icon, delay = 0 }) {
   );
 }
 
-function VideoSection({ title = "Experience Indian Engineering" }) {
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
-  const videoRef = useRef(null);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.play().then(() => {
-      setIsPlaying(true);
-    }).catch(() => {
-      setIsPlaying(false);
-      setIsMuted(true);
-    });
-    return () => {
-      video.pause();
-    };
-  }, []);
-
-  const togglePlay = useCallback(() => {
-    if (videoRef.current) {
-      if (isPlaying) {
-        videoRef.current.pause();
-      } else {
-        videoRef.current.play();
-      }
-      setIsPlaying(!isPlaying);
-    }
-  }, [isPlaying]);
-
-  const toggleMute = useCallback(() => {
-    if (videoRef.current) {
-      videoRef.current.muted = !videoRef.current.muted;
-      setIsMuted(!isMuted);
-    }
-  }, [isMuted]);
-
-  return (
-    <section data-section="video" className="relative w-full h-screen bg-black">
-      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/60 z-10" />
-      
-      <video
-        ref={videoRef}
-        className="w-full h-full object-cover absolute inset-0"
-        autoPlay
-        loop
-        muted={isMuted}
-        playsInline
-        preload="metadata"
-      >
-        <source src={`${import.meta.env.BASE_URL}video/car.mp4`} type="video/mp4" />
-      </video>
-
-      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center pointer-events-none">
-        <div className="text-center mb-12 px-4">
-          <h2 className="text-5xl font-bold mb-4 text-white">{title}</h2>
-          <p className="text-xl text-zinc-200 max-w-2xl mx-auto">
-            Witness the perfect blend of Indian innovation, engineering excellence, and global standards
-          </p>
-        </div>
-      </div>
-
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 flex items-center gap-4">
-        <button
-          onClick={togglePlay}
-          className="bg-orange-600/80 hover:bg-orange-600 text-white p-4 rounded-full transition-all duration-300 backdrop-blur-sm"
-          aria-label={isPlaying ? "Pause video" : "Play video"}
-        >
-          {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
-        </button>
-        
-        <button
-          onClick={toggleMute}
-          className="bg-orange-600/80 hover:bg-orange-600 text-white p-4 rounded-full transition-all duration-300 backdrop-blur-sm"
-          aria-label={isMuted ? "Unmute video" : "Mute video"}
-        >
-          {isMuted ? <VolumeX className="w-6 h-6" /> : <Volume2 className="w-6 h-6" />}
-        </button>
-      </div>
-    </section>
-  );
-}
-
 const inr = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
@@ -278,27 +194,9 @@ function HomePage() {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
   const [isModelVisible, setIsModelVisible] = useState(false);
-  const [catalogCars, setCatalogCars] = useState([]);
+  const { cars: catalogCars } = useCars();
   const scrollRef = useRef(null);
   const [activeSection, setActiveSection] = useState("hero");
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch(`${import.meta.env.BASE_URL}data/cars.json`)
-      .then((response) => {
-        if (!response.ok) throw new Error("Failed to fetch car data");
-        return response.json();
-      })
-      .then((data) => {
-        if (!cancelled) setCatalogCars(Array.isArray(data) ? data : []);
-      })
-      .catch(() => {
-        if (!cancelled) setCatalogCars([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const catalog = useMemo(() => {
     const counts = new Map();
@@ -398,12 +296,12 @@ function HomePage() {
           <div className="p-8">
             <div className="max-w-6xl mx-auto">
               <h1 className="text-4xl font-light mb-2 tracking-wider">
-                DISCOVER INDIA'S AUTOMOTIVE LEGACY
+                SHORTLIST YOUR NEXT CAR IN FIVE MINUTES
               </h1>
               <div className="flex items-center gap-2">
                 <div className="w-12 h-0.5 bg-orange-600"></div>
                 <p className="text-orange-600 font-medium">
-                  SHOWCASING INDIA'S FINEST AUTOMOBILES
+                  BROWSE · COMPARE · DECIDE
                 </p>
               </div>
             </div>
@@ -488,10 +386,14 @@ function HomePage() {
         </div>
       </section>
 
+      <ClubHero />
+
+      <HowItWorks />
+
       <section
         ref={scrollRef}
         data-section="catalog"
-        className="py-24 bg-[#1A1B25]"
+        className="py-24 bg-[#0b0b0e]"
       >
         {catalogCars.length > 0 && (
         <div className="max-w-6xl mx-auto px-8">
@@ -531,45 +433,6 @@ function HomePage() {
         )}
       </section>
 
-      <VideoSection title="The Spirit of Indian Engineering" />
-
-      <section
-        data-section="innovation"
-        className="py-32 bg-zinc-900"
-      >
-        <div className="max-w-6xl mx-auto px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-            <div>
-              <h2 className="text-4xl font-bold mb-8">Indian Innovation Hub</h2>
-              <p className="text-zinc-400 text-lg leading-relaxed mb-8">
-                Indian manufacturers now sell electric, connected, and more efficient models in the same showrooms as petrol cars. IndiWheels lists current models with ex-showroom starting prices taken from each manufacturer's India site.
-              </p>
-              <div className="grid grid-cols-1 gap-8">
-                {indianInnovations.map(({ title, icon: Icon, description }) => (
-                  <div key={title} className="flex items-start gap-4">
-                    <div className="bg-orange-600/20 p-3 rounded-lg">
-                      <Icon className="w-6 h-6 text-orange-600" />
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-bold mb-2">{title}</h3>
-                      <p className="text-zinc-400">{description}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="relative h-96 overflow-hidden rounded-lg">
-              <div className="absolute inset-0 bg-gradient-to-r from-orange-600/20 to-black/20"></div>
-              <img
-                src={`${import.meta.env.BASE_URL}img/hyundai-motor-group.jpg`}
-                alt="Indian Automotive Innovation"
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
 
       <div className="fixed bottom-8 right-8 z-50">
         <button 

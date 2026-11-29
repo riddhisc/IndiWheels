@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import CarLoadingAnimation from './CarLoadingAnimation';
+import EmiCalculator from './EmiCalculator';
+import { useShortlist } from '../lib/ShortlistContext';
+import { useCar } from '../lib/useCars';
+import { DEFAULTS, defaultEmi, formatInr } from '../lib/emi';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -11,6 +15,7 @@ import {
   CreditCard, 
   Calendar, 
   ArrowLeft, 
+  Heart,
   Settings,
   ExternalLink,
  // Home
@@ -108,9 +113,8 @@ const ColorSwatch = ({ colorName }) => {
 const CarDetailsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [car, setCar] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { has: isSaved, toggle: toggleSaved } = useShortlist();
+  const { car, loading, error, notFound, reload } = useCar(id);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -122,34 +126,6 @@ const CarDetailsPage = () => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  useEffect(() => {
-    const fetchCarDetails = async () => {
-      try {
-        setLoading(true);
-        const response = await fetch(`${import.meta.env.BASE_URL}data/cars.json`);
-        if (!response.ok) {
-          throw new Error('Failed to fetch car details');
-        }
-        const data = await response.json();
-        const carsArray = Array.isArray(data) ? data : [];
-        const selectedCar = carsArray.find(car => String(car.id) === String(id));
-        
-        if (selectedCar) {
-          setCar(selectedCar);
-        } else {
-          setError('Car not found');
-        }
-      } catch (err) {
-        setError('Failed to fetch car details');
-        console.error('Error fetching car details:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchCarDetails();
-  }, [id]);
 
   const formatPrice = (price) => {
     return new Intl.NumberFormat('en-IN', {
@@ -168,9 +144,17 @@ const CarDetailsPage = () => {
     return (
       <div className="w-full min-h-screen bg-gradient-to-b from-black to-gray-950 text-white flex flex-col items-center justify-center gap-4">
         <div className="text-xl text-red-500">{error}</div>
+        {!notFound && (
+          <button
+            onClick={reload}
+                        className="px-6 py-3 bg-orange-500 text-black font-semibold hover:!bg-white transition-colors"
+          >
+            Try again
+          </button>
+        )}
         <button 
           onClick={() => navigate('/cars')}
-          className="px-6 py-3 bg-orange-600 text-white rounded-full hover:bg-orange-700 transition-all duration-300 transform hover:scale-105 flex items-center gap-2"
+                      className="px-6 py-3 bg-orange-500 text-black font-semibold hover:!bg-white transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
           Back to Cars
@@ -236,6 +220,15 @@ const CarDetailsPage = () => {
             <ArrowLeft className="w-5 h-5" />
             <span className="opacity-0 group-hover:opacity-100 transition-opacity">Back to Cars</span>
           </button>
+          <button
+            type="button"
+            onClick={() => toggleSaved(id)}
+            aria-pressed={isSaved(id)}
+            className="p-3 bg-black/50 backdrop-blur-sm rounded-full hover:bg-orange-600 transition-all duration-300 flex items-center gap-2"
+          >
+            <Heart className="w-5 h-5" fill={isSaved(id) ? 'currentColor' : 'none'} />
+            <span>{isSaved(id) ? 'Saved' : 'Save to shortlist'}</span>
+          </button>
         </div>
       </div>
 
@@ -281,6 +274,8 @@ const CarDetailsPage = () => {
                 </div>
               ))}
             </div>
+
+            <EmiCalculator price={car.price} />
 
             <div className="bg-black/50 backdrop-blur-sm p-8 rounded-xl border border-gray-800/50">
               <h3 className="text-xl font-semibold mb-6">Available Colors</h3>
@@ -363,6 +358,13 @@ const CarDetailsPage = () => {
                   </p>
                 )}
               </div>
+
+              {defaultEmi(car.price) !== null && (
+                <p className="mb-6 -mt-4 text-zinc-400">
+                  or about <span className="font-semibold text-white">{formatInr(defaultEmi(car.price))}</span> a month
+                  <span className="block text-xs text-zinc-500">Estimate: {DEFAULTS.downPct}% down, {DEFAULTS.tenureMonths} months, {DEFAULTS.annualRate}%</span>
+                </p>
+              )}
 
               <div className="space-y-4">
                 <Link
